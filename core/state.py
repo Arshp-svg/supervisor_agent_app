@@ -4,7 +4,6 @@ from langgraph.graph import MessagesState
 
 
 class SupervisorState(MessagesState):
-    """State for the Supervisor Agent."""
     next_agent: str = ""
     research_data: str = ""
     analysis_data: str = ""

@@ -7,13 +7,10 @@ from core.llm_config import llm
 
 
 def writer_agent(state: SupervisorState) -> Dict:
-    """Writer uses Groq to create final report"""
-    
     research_data = state.get("research_data", "")
     analysis = state.get("analysis_data", "")
     task = state.get("current_task", "")
     
-    # Create writing prompt
     writing_prompt = f"""As a professional writer, create an executive report based on:
 Task: {task}
 
@@ -32,13 +29,11 @@ Create a well-structured report with:
 
 Keep it professional and concise."""
 
-    print(f"✍️ Writer: Creating final report...")
+    print(f"Writer: Creating final report...")
 
-    # Get report from LLM
     report_response = llm.invoke([HumanMessage(content=writing_prompt)])
     report = report_response.content
     
-    # Create final formatted report
     final_report = f"""
 FINAL REPORT
 {'='*50}
@@ -49,10 +44,10 @@ Topic: {task}
 {report}
 
 {'='*50}
-Report compiled by Multi-Agent AI System powered by Groq
+Report compiled by Multi-Agent AI System
 """
     
-    print(f"✍️ Writer: Report completed!")
+    print(f"Writer: Report completed!")
     
     return {
         "messages": [AIMessage(content=f"Writer: Report complete! See below for the full document.")],

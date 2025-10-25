@@ -7,8 +7,6 @@ from core.llm_config import llm
 
 
 def create_supervisor_chain():
-    """Creates the supervisor decision chain"""
-    
     supervisor_prompt = ChatPromptTemplate.from_messages([
         ("system", """You are a supervisor managing a team of agents:
         
@@ -33,17 +31,13 @@ Respond with ONLY the agent name (researcher/analyst/writer) or 'DONE'.
 
 
 def supervisor_agent(state: SupervisorState) -> Dict:
-    """Supervisor decides next agent using Groq LLM"""
-    
     messages = state["messages"]
     task = messages[-1].content if messages else "No task"
     
-    # Check what's been completed
     has_research = bool(state.get("research_data", ""))
     has_analysis = bool(state.get("analysis_data", ""))
     has_report = bool(state.get("final_report", ""))
     
-    # Get LLM decision
     chain = create_supervisor_chain()
     decision = chain.invoke({
         "task": task,
@@ -52,26 +46,24 @@ def supervisor_agent(state: SupervisorState) -> Dict:
         "has_report": has_report
     })
     
-    # Parse decision
     decision_text = decision.content.strip().lower()
-    print(f"🤖 Supervisor Decision: {decision_text}")
+    print(f"Supervisor Decision: {decision_text}")
     
-    # Determine next agent
     if "done" in decision_text or has_report:
         next_agent = "end"
-        supervisor_msg = "✅ Supervisor: All tasks complete! Great work team."
+        supervisor_msg = "All tasks complete! Great work team."
     elif "researcher" in decision_text or not has_research:
         next_agent = "researcher"
-        supervisor_msg = "📋 Supervisor: Let's start with research. Assigning to Researcher..."
+        supervisor_msg = "Let's start with research. Assigning to Researcher..."
     elif "analyst" in decision_text or (has_research and not has_analysis):
         next_agent = "analyst"
-        supervisor_msg = "📋 Supervisor: Research done. Time for analysis. Assigning to Analyst..."
+        supervisor_msg = "Research done. Time for analysis. Assigning to Analyst..."
     elif "writer" in decision_text or (has_analysis and not has_report):
         next_agent = "writer"
-        supervisor_msg = "📋 Supervisor: Analysis complete. Let's create the report. Assigning to Writer..."
+        supervisor_msg = "Analysis complete. Let's create the report. Assigning to Writer..."
     else:
         next_agent = "end"
-        supervisor_msg = "✅ Supervisor: Task seems complete."
+        supervisor_msg = "Task seems complete."
     
     return {
         "messages": [AIMessage(content=supervisor_msg)],

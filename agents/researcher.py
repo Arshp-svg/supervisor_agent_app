@@ -6,8 +6,6 @@ from core.llm_config import llm
 
 
 def researcher_agent(state: SupervisorState) -> Dict:
-    """Researcher uses Groq to gather information"""
-    
     task = state.get("current_task", "research topic")
     
     research_prompt = f"""As a research specialist, provide comprehensive information about: {task}
@@ -20,16 +18,14 @@ def researcher_agent(state: SupervisorState) -> Dict:
     
     Be concise but thorough."""
     
-    print(f"🔍 Researcher: Starting research on '{task}'...")
+    print(f"Researcher: Starting research on '{task}'...")
     
-    # Get research from LLM
     research_response = llm.invoke([HumanMessage(content=research_prompt)])
     research_data = research_response.content
     
-    # Create agent message
-    agent_message = f"esearcher: I've completed the research on '{task}'.\n\nKey findings:\n{research_data[:500]}..."
+    agent_message = f"Researcher: I've completed the research on '{task}'.\n\nKey findings:\n{research_data[:500]}..."
     
-    print(f"🔍 Researcher: Research completed!")
+    print(f"Researcher: Research completed!")
     
     return {
         "messages": [AIMessage(content=agent_message)],

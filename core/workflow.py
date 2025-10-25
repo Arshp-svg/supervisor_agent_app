@@ -5,21 +5,15 @@ from agents import supervisor_agent, researcher_agent, analyst_agent, writer_age
 
 
 def create_workflow():
-    """Create and compile the multi-agent workflow"""
-    
-    # Create workflow
     workflow = StateGraph(SupervisorState)
     
-    # Add nodes
     workflow.add_node("supervisor", supervisor_agent)
     workflow.add_node("researcher", researcher_agent)
     workflow.add_node("analyst", analyst_agent)
     workflow.add_node("writer", writer_agent)
     
-    # Set entry point
     workflow.set_entry_point("supervisor")
     
-    # Add routing
     for node in ["supervisor", "researcher", "analyst", "writer"]:
         workflow.add_conditional_edges(
             node,
@@ -33,7 +27,6 @@ def create_workflow():
             }
         )
     
-
     return workflow.compile()
 
 
